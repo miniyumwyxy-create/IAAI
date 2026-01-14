@@ -10,6 +10,7 @@ import Works from "./pages/Works";
 import Client from "./pages/Client";
 import Join from "./pages/Join";
 import About from "./pages/About";
+import WorkDetail from "./pages/WorkDetail";
 // Admin pages
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminWorks from "./pages/admin/Works";
@@ -24,6 +25,7 @@ function Router() {
       {/* Public routes */}
       <Route path="/" component={Home} />
       <Route path="/works" component={Works} />
+      <Route path="/works/:id" component={WorkDetail} />
       <Route path="/client" component={Client} />
       <Route path="/join" component={Join} />
       <Route path="/about" component={About} />

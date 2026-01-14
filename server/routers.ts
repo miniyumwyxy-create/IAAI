@@ -144,6 +144,28 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         return await createCreator(input);
       }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        nameEn: z.string().optional(),
+        avatar: z.string().optional(),
+        title: z.string().optional(),
+        titleEn: z.string().optional(),
+        bio: z.string().optional(),
+        bioEn: z.string().optional(),
+        level: z.enum(["creator", "professional", "expert", "professor"]).optional(),
+        skills: z.array(z.string()).optional(),
+        location: z.string().optional(),
+        portfolio: z.string().optional(),
+        featured: z.number().optional(),
+        status: z.enum(["active", "inactive", "pending"]).optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        return await updateCreator(id, data);
+      }),
   }),
 
   // Leads API (Client inquiries)

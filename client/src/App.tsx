@@ -16,6 +16,7 @@ import AdminWorks from "./pages/admin/Works";
 import AdminApplications from "./pages/admin/Applications";
 import AdminLeads from "./pages/admin/Leads";
 import AdminCreators from "./pages/admin/Creators";
+import AdminSettings from "./pages/admin/Settings";
 
 function Router() {
   return (
@@ -34,6 +35,7 @@ function Router() {
       <Route path="/admin/applications" component={AdminApplications} />
       <Route path="/admin/leads" component={AdminLeads} />
       <Route path="/admin/creators" component={AdminCreators} />
+      <Route path="/admin/settings" component={AdminSettings} />
       
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

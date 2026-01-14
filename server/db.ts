@@ -6,7 +6,8 @@ import {
   works, InsertWork, Work,
   leads, InsertLead, Lead,
   creatorApplications, InsertCreatorApplication, CreatorApplication,
-  builders, InsertBuilder, Builder
+  builders, InsertBuilder, Builder,
+  siteSettings, InsertSiteSetting, SiteSetting
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -276,6 +277,52 @@ export async function createBuilder(builder: InsertBuilder) {
 
   const result = await db.insert(builders).values(builder);
   return result;
+}
+
+// ============ Site Settings Functions ============
+export async function getSiteSettings() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db.select().from(siteSettings);
+  return result;
+}
+
+export async function getSiteSetting(key: string) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select()
+    .from(siteSettings)
+    .where(eq(siteSettings.key, key))
+    .limit(1);
+  
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function upsertSiteSetting(key: string, value: string, type: 'text' | 'image' | 'json' | 'boolean' = 'text', description?: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const existing = await getSiteSetting(key);
+  
+  if (existing) {
+    await db.update(siteSettings)
+      .set({ value, type, description })
+      .where(eq(siteSettings.key, key));
+  } else {
+    await db.insert(siteSettings).values({ key, value, type, description });
+  }
+  
+  return { success: true };
+}
+
+export async function deleteSiteSetting(key: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(siteSettings).where(eq(siteSettings.key, key));
+  return { success: true };
 }
 
 

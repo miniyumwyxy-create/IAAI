@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'wouter';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import ParticleBackground from '@/components/ParticleBackground';
 import Navbar from '@/components/Navbar';
@@ -8,7 +8,7 @@ import FeaturedWorks from '@/components/FeaturedWorks';
 import BuildersTimeline from '@/components/BuildersTimeline';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Users, Briefcase } from 'lucide-react';
+import { ArrowRight, Users, Briefcase, Sparkles } from 'lucide-react';
 
 // Animated text component
 function AnimatedTitle({ text, className, delay = 0 }: { text: string; className?: string; delay?: number }) {
@@ -55,16 +55,129 @@ function GlowingText({ children, className }: { children: React.ReactNode; class
   );
 }
 
+// Custom cursor component
+function CustomCursor() {
+  const cursorX = useMotionValue(-100);
+  const cursorY = useMotionValue(-100);
+  const [isHovering, setIsHovering] = useState(false);
+  
+  const springConfig = { damping: 25, stiffness: 700 };
+  const cursorXSpring = useSpring(cursorX, springConfig);
+  const cursorYSpring = useSpring(cursorY, springConfig);
+
+  useEffect(() => {
+    const moveCursor = (e: MouseEvent) => {
+      cursorX.set(e.clientX - 16);
+      cursorY.set(e.clientY - 16);
+    };
+
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'BUTTON' || target.tagName === 'A' || target.closest('button') || target.closest('a')) {
+        setIsHovering(true);
+      } else {
+        setIsHovering(false);
+      }
+    };
+
+    window.addEventListener('mousemove', moveCursor);
+    window.addEventListener('mouseover', handleMouseOver);
+
+    return () => {
+      window.removeEventListener('mousemove', moveCursor);
+      window.removeEventListener('mouseover', handleMouseOver);
+    };
+  }, [cursorX, cursorY]);
+
+  return (
+    <>
+      {/* Main cursor */}
+      <motion.div
+        className="fixed top-0 left-0 w-8 h-8 pointer-events-none z-[9999] mix-blend-difference"
+        style={{
+          x: cursorXSpring,
+          y: cursorYSpring,
+        }}
+      >
+        <motion.div
+          className="w-full h-full rounded-full border-2 border-white"
+          animate={{
+            scale: isHovering ? 1.5 : 1,
+            backgroundColor: isHovering ? 'rgba(255,255,255,0.1)' : 'transparent',
+          }}
+          transition={{ duration: 0.2 }}
+        />
+      </motion.div>
+      {/* Cursor trail */}
+      <motion.div
+        className="fixed top-0 left-0 w-2 h-2 pointer-events-none z-[9998] rounded-full bg-blue-500"
+        style={{
+          x: cursorX,
+          y: cursorY,
+          marginLeft: 12,
+          marginTop: 12,
+        }}
+        animate={{
+          scale: [1, 1.2, 1],
+          opacity: [0.8, 0.4, 0.8],
+        }}
+        transition={{
+          duration: 1.5,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+    </>
+  );
+}
+
+// Floating particles around text
+function FloatingParticles() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {[...Array(20)].map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute w-1 h-1 bg-blue-400 rounded-full"
+          style={{
+            left: `${Math.random() * 100}%`,
+            top: `${Math.random() * 100}%`,
+          }}
+          animate={{
+            y: [0, -30, 0],
+            x: [0, Math.random() * 20 - 10, 0],
+            opacity: [0, 1, 0],
+            scale: [0, 1.5, 0],
+          }}
+          transition={{
+            duration: 3 + Math.random() * 2,
+            repeat: Infinity,
+            delay: Math.random() * 2,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   const { t } = useLanguage();
   const [isLoaded, setIsLoaded] = useState(false);
+  const [showCursor, setShowCursor] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setIsLoaded(true);
+    // Only show custom cursor on desktop
+    setShowCursor(window.innerWidth > 768);
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#050510] text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[#050510] text-white overflow-x-hidden" style={{ cursor: showCursor ? 'none' : 'auto' }}>
+      {/* Custom Cursor - only on desktop */}
+      {showCursor && <CustomCursor />}
+      
       <Navbar />
       
       {/* Hero Section */}
@@ -82,6 +195,8 @@ export default function Home() {
         
         {/* Hero Content */}
         <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-20">
+          {/* Floating Particles */}
+          <FloatingParticles />
           {/* Logo */}
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}

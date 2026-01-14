@@ -147,3 +147,19 @@ export const builders = mysqlTable("builders", {
 
 export type Builder = typeof builders.$inferSelect;
 export type InsertBuilder = typeof builders.$inferInsert;
+
+/**
+ * Site Settings table - 网站设置
+ */
+export const siteSettings = mysqlTable("siteSettings", {
+  id: int("id").autoincrement().primaryKey(),
+  key: varchar("key", { length: 100 }).notNull().unique(),
+  value: text("value"),
+  type: mysqlEnum("type", ["text", "image", "json", "boolean"]).default("text").notNull(),
+  description: varchar("description", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SiteSetting = typeof siteSettings.$inferSelect;
+export type InsertSiteSetting = typeof siteSettings.$inferInsert;

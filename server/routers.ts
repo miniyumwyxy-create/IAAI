@@ -8,7 +8,8 @@ import {
   getCreators, getCreatorById, createCreator, updateCreator,
   createLead, getLeads, updateLeadStatus,
   createCreatorApplication, getCreatorApplications, updateApplicationStatus,
-  getBuilders, createBuilder
+  getBuilders, createBuilder,
+  getSiteSettings, getSiteSetting, upsertSiteSetting, deleteSiteSetting
 } from "./db";
 import { notifyOwner } from "./_core/notification";
 
@@ -70,6 +71,38 @@ export const appRouter = router({
       }))
       .mutation(async ({ input }) => {
         return await createWork(input);
+      }),
+    
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        title: z.string().optional(),
+        titleEn: z.string().optional(),
+        description: z.string().optional(),
+        descriptionEn: z.string().optional(),
+        coverImage: z.string().optional(),
+        videoUrl: z.string().optional(),
+        type: z.enum(["video", "animation", "short_film", "commercial", "social_media", "web3", "other"]).optional(),
+        duration: z.string().optional(),
+        priceRange: z.string().optional(),
+        deliveryTime: z.string().optional(),
+        tags: z.array(z.string()).optional(),
+        platforms: z.array(z.string()).optional(),
+        style: z.string().optional(),
+        region: z.string().optional(),
+        creatorId: z.number().optional(),
+        featured: z.number().optional(),
+        status: z.enum(["draft", "published"]).optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { id, ...data } = input;
+        return await updateWork(id, data);
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        return await deleteWork(input.id);
       }),
   }),
 
@@ -224,6 +257,36 @@ export const appRouter = router({
       }))
       .mutation(async ({ input }) => {
         return await createBuilder(input);
+      }),
+  }),
+
+  // Site Settings API
+  settings: router({
+    list: publicProcedure.query(async () => {
+      return await getSiteSettings();
+    }),
+    
+    get: publicProcedure
+      .input(z.object({ key: z.string() }))
+      .query(async ({ input }) => {
+        return await getSiteSetting(input.key);
+      }),
+    
+    upsert: protectedProcedure
+      .input(z.object({
+        key: z.string(),
+        value: z.string(),
+        type: z.enum(['text', 'image', 'json', 'boolean']).optional(),
+        description: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        return await upsertSiteSetting(input.key, input.value, input.type || 'text', input.description);
+      }),
+    
+    delete: protectedProcedure
+      .input(z.object({ key: z.string() }))
+      .mutation(async ({ input }) => {
+        return await deleteSiteSetting(input.key);
       }),
   }),
 });

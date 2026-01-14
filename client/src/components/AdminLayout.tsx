@@ -43,6 +43,7 @@ const menuItems = [
   { icon: Users, label: "创作者管理", labelEn: "Creators", path: "/admin/creators" },
   { icon: UserPlus, label: "入驻申请", labelEn: "Applications", path: "/admin/applications" },
   { icon: MessageSquare, label: "客户线索", labelEn: "Leads", path: "/admin/leads" },
+  { icon: Settings, label: "网站设置", labelEn: "Settings", path: "/admin/settings" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "admin-sidebar-width";

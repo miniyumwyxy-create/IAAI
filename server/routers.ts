@@ -4,10 +4,10 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { 
-  getWorks, getWorkById, getFeaturedWorks, createWork,
-  getCreators, getCreatorById, createCreator,
-  createLead, getLeads,
-  createCreatorApplication, getCreatorApplications,
+  getWorks, getWorkById, getFeaturedWorks, createWork, updateWork, deleteWork,
+  getCreators, getCreatorById, createCreator, updateCreator,
+  createLead, getLeads, updateLeadStatus,
+  createCreatorApplication, getCreatorApplications, updateApplicationStatus,
   getBuilders, createBuilder
 } from "./db";
 import { notifyOwner } from "./_core/notification";
@@ -148,6 +148,15 @@ export const appRouter = router({
       .query(async ({ input }) => {
         return await getLeads(input);
       }),
+    
+    updateStatus: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.enum(['new', 'contacted', 'in_progress', 'completed', 'cancelled']),
+      }))
+      .mutation(async ({ input }) => {
+        return await updateLeadStatus(input.id, input.status);
+      }),
   }),
 
   // Creator Applications API
@@ -183,6 +192,15 @@ export const appRouter = router({
       }).optional())
       .query(async ({ input }) => {
         return await getCreatorApplications(input);
+      }),
+    
+    updateStatus: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        status: z.enum(['pending', 'approved', 'rejected']),
+      }))
+      .mutation(async ({ input }) => {
+        return await updateApplicationStatus(input.id, input.status);
       }),
   }),
 

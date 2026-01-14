@@ -10,15 +10,31 @@ import Works from "./pages/Works";
 import Client from "./pages/Client";
 import Join from "./pages/Join";
 import About from "./pages/About";
+// Admin pages
+import AdminDashboard from "./pages/admin/Dashboard";
+import AdminWorks from "./pages/admin/Works";
+import AdminApplications from "./pages/admin/Applications";
+import AdminLeads from "./pages/admin/Leads";
+import AdminCreators from "./pages/admin/Creators";
 
 function Router() {
   return (
     <Switch>
+      {/* Public routes */}
       <Route path="/" component={Home} />
       <Route path="/works" component={Works} />
       <Route path="/client" component={Client} />
       <Route path="/join" component={Join} />
       <Route path="/about" component={About} />
+      
+      {/* Admin routes */}
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/dashboard" component={AdminDashboard} />
+      <Route path="/admin/works" component={AdminWorks} />
+      <Route path="/admin/applications" component={AdminApplications} />
+      <Route path="/admin/leads" component={AdminLeads} />
+      <Route path="/admin/creators" component={AdminCreators} />
+      
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

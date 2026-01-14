@@ -277,3 +277,45 @@ export async function createBuilder(builder: InsertBuilder) {
   const result = await db.insert(builders).values(builder);
   return result;
 }
+
+
+// ============ Update Functions ============
+export async function updateWork(id: number, work: Partial<InsertWork>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.update(works).set(work).where(eq(works.id, id));
+  return result;
+}
+
+export async function deleteWork(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.delete(works).where(eq(works.id, id));
+  return result;
+}
+
+export async function updateCreator(id: number, creator: Partial<InsertCreator>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.update(creators).set(creator).where(eq(creators.id, id));
+  return result;
+}
+
+export async function updateLeadStatus(id: number, status: 'new' | 'contacted' | 'in_progress' | 'completed' | 'cancelled') {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.update(leads).set({ status }).where(eq(leads.id, id));
+  return { success: true };
+}
+
+export async function updateApplicationStatus(id: number, status: 'pending' | 'approved' | 'rejected') {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.update(creatorApplications).set({ status }).where(eq(creatorApplications.id, id));
+  return { success: true };
+}

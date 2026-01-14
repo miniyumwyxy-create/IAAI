@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Link } from 'wouter';
 import { Play, Eye, Heart, ArrowRight } from 'lucide-react';
+import ShareButton from '@/components/ShareButton';
 import { Button } from '@/components/ui/button';
 
 // Sample works data - will be replaced with API data
@@ -208,9 +209,17 @@ export default function FeaturedWorks() {
                   </div>
                 </motion.div>
 
-                {/* Duration Badge */}
-                <div className="absolute top-2 right-2 px-1.5 py-0.5 bg-black/60 backdrop-blur-sm rounded text-white text-xs">
-                  {work.duration}
+                {/* Top Right Controls */}
+                <div className="absolute top-2 right-2 flex items-center gap-1">
+                  <ShareButton
+                    title={language === 'zh' ? work.title : work.titleEn}
+                    description={`${work.creator} - IAAI`}
+                    imageUrl={work.coverImage}
+                    className="opacity-0 group-hover:opacity-100 transition-opacity"
+                  />
+                  <div className="px-1.5 py-0.5 bg-black/60 backdrop-blur-sm rounded text-white text-xs">
+                    {work.duration}
+                  </div>
                 </div>
 
                 {/* Bottom Info */}

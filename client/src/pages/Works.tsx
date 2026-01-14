@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, Play, Eye, Heart, X, Filter } from 'lucide-react';
+import ShareButton from '@/components/ShareButton';
 
 // Extended sample works data
 const allWorks = [
@@ -391,8 +392,16 @@ export default function Works() {
                       </div>
                     </motion.div>
 
-                    <div className="absolute top-2 right-2 px-2 py-1 bg-black/60 backdrop-blur-sm rounded text-white text-xs">
-                      {work.duration}
+                    <div className="absolute top-2 right-2 flex items-center gap-1">
+                      <ShareButton
+                        title={language === 'zh' ? work.title : work.titleEn}
+                        description={language === 'zh' ? work.description : work.descriptionEn}
+                        imageUrl={work.coverImage}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      />
+                      <div className="px-2 py-1 bg-black/60 backdrop-blur-sm rounded text-white text-xs">
+                        {work.duration}
+                      </div>
                     </div>
 
                     <div className="absolute bottom-0 left-0 right-0 p-3">

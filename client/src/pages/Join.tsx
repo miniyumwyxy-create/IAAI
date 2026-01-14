@@ -58,8 +58,8 @@ export default function Join() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email) {
-      toast.error(language === 'zh' ? '请填写必填字段' : 'Please fill in required fields');
+    if (!formData.name || !formData.email || !formData.portfolio) {
+      toast.error(language === 'zh' ? '请填写必填字段（姓名、邮箱、作品集链接）' : 'Please fill in required fields (name, email, portfolio link)');
       return;
     }
     submitApplication.mutate({
@@ -296,7 +296,7 @@ export default function Join() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="portfolio" className="text-white/80">
-                  {t.join.portfolio}
+                  {t.join.portfolio} <span className="text-red-400">*</span>
                 </Label>
                 <Input
                   id="portfolio"
@@ -304,7 +304,11 @@ export default function Join() {
                   onChange={(e) => handleChange('portfolio', e.target.value)}
                   className="bg-white/5 border-white/10 text-white placeholder:text-white/40"
                   placeholder="https://..."
+                  required
                 />
+                <p className="text-xs text-white/40">
+                  {language === 'zh' ? '请提供您的作品集链接，如Behance、Dribbble、个人网站等' : 'Please provide your portfolio link (Behance, Dribbble, personal website, etc.)'}
+                </p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="socialLinks" className="text-white/80">

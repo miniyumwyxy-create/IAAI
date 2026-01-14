@@ -58,7 +58,7 @@ export default function About() {
     },
     {
       year: '2026',
-      month: language === 'zh' ? '2月' : 'Feb',
+      month: language === 'zh' ? '1月' : 'Jan',
       title: language === 'zh' ? '平台上线' : 'Platform Launch',
       description: language === 'zh' 
         ? '官方网站正式上线，开始接受创作者入驻申请' 

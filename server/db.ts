@@ -1,11 +1,17 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, and, like, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, users, 
+  creators, InsertCreator, Creator,
+  works, InsertWork, Work,
+  leads, InsertLead, Lead,
+  creatorApplications, InsertCreatorApplication, CreatorApplication,
+  builders, InsertBuilder, Builder
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -18,6 +24,7 @@ export async function getDb() {
   return _db;
 }
 
+// ============ User Functions ============
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
     throw new Error("User openId is required for upsert");
@@ -89,4 +96,184 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ============ Works Functions ============
+export async function getWorks(options?: { 
+  limit?: number; 
+  offset?: number; 
+  type?: string;
+  featured?: boolean;
+  search?: string;
+}) {
+  const db = await getDb();
+  if (!db) return [];
+
+  let conditions = [eq(works.status, "published")];
+  
+  if (options?.type) {
+    conditions.push(eq(works.type, options.type as any));
+  }
+  
+  if (options?.featured) {
+    conditions.push(eq(works.featured, 1));
+  }
+
+  const result = await db.select()
+    .from(works)
+    .where(and(...conditions))
+    .orderBy(desc(works.createdAt))
+    .limit(options?.limit || 50)
+    .offset(options?.offset || 0);
+  
+  return result;
+}
+
+export async function getWorkById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(works).where(eq(works.id, id)).limit(1);
+  return result[0] || null;
+}
+
+export async function createWork(work: InsertWork) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(works).values(work);
+  return result;
+}
+
+export async function getFeaturedWorks(limit: number = 12) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db.select()
+    .from(works)
+    .where(and(eq(works.status, "published"), eq(works.featured, 1)))
+    .orderBy(desc(works.createdAt))
+    .limit(limit);
+  
+  return result;
+}
+
+// ============ Creators Functions ============
+export async function getCreators(options?: { 
+  limit?: number; 
+  offset?: number;
+  featured?: boolean;
+  level?: string;
+}) {
+  const db = await getDb();
+  if (!db) return [];
+
+  let conditions = [eq(creators.status, "active")];
+  
+  if (options?.featured) {
+    conditions.push(eq(creators.featured, 1));
+  }
+  
+  if (options?.level) {
+    conditions.push(eq(creators.level, options.level as any));
+  }
+
+  const result = await db.select()
+    .from(creators)
+    .where(and(...conditions))
+    .orderBy(desc(creators.createdAt))
+    .limit(options?.limit || 50)
+    .offset(options?.offset || 0);
+  
+  return result;
+}
+
+export async function getCreatorById(id: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(creators).where(eq(creators.id, id)).limit(1);
+  return result[0] || null;
+}
+
+export async function createCreator(creator: InsertCreator) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(creators).values(creator);
+  return result;
+}
+
+// ============ Leads Functions ============
+export async function createLead(lead: InsertLead) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(leads).values(lead);
+  return result;
+}
+
+export async function getLeads(options?: { limit?: number; offset?: number; status?: string }) {
+  const db = await getDb();
+  if (!db) return [];
+
+  let conditions = [];
+  if (options?.status) {
+    conditions.push(eq(leads.status, options.status as any));
+  }
+
+  const result = await db.select()
+    .from(leads)
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(desc(leads.createdAt))
+    .limit(options?.limit || 50)
+    .offset(options?.offset || 0);
+  
+  return result;
+}
+
+// ============ Creator Applications Functions ============
+export async function createCreatorApplication(application: InsertCreatorApplication) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(creatorApplications).values(application);
+  return result;
+}
+
+export async function getCreatorApplications(options?: { limit?: number; offset?: number; status?: string }) {
+  const db = await getDb();
+  if (!db) return [];
+
+  let conditions = [];
+  if (options?.status) {
+    conditions.push(eq(creatorApplications.status, options.status as any));
+  }
+
+  const result = await db.select()
+    .from(creatorApplications)
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(desc(creatorApplications.createdAt))
+    .limit(options?.limit || 50)
+    .offset(options?.offset || 0);
+  
+  return result;
+}
+
+// ============ Builders Functions ============
+export async function getBuilders() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db.select()
+    .from(builders)
+    .orderBy(builders.joinDate);
+  
+  return result;
+}
+
+export async function createBuilder(builder: InsertBuilder) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(builders).values(builder);
+  return result;
+}

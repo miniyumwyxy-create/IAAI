@@ -1,31 +1,237 @@
-import { useAuth } from "@/_core/hooks/useAuth";
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { getLoginUrl } from "@/const";
-import { Streamdown } from 'streamdown';
+import { useEffect, useState } from 'react';
+import { Link } from 'wouter';
+import { motion } from 'framer-motion';
+import { useLanguage } from '@/contexts/LanguageContext';
+import ParticleBackground from '@/components/ParticleBackground';
+import Navbar from '@/components/Navbar';
+import FeaturedWorks from '@/components/FeaturedWorks';
+import BuildersTimeline from '@/components/BuildersTimeline';
+import Footer from '@/components/Footer';
+import { Button } from '@/components/ui/button';
+import { ArrowRight, Users, Briefcase } from 'lucide-react';
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
+// Animated text component
+function AnimatedTitle({ text, className, delay = 0 }: { text: string; className?: string; delay?: number }) {
+  return (
+    <motion.span
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
+      className={className}
+    >
+      {text.split('').map((char, index) => (
+        <motion.span
+          key={index}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ 
+            duration: 0.5, 
+            delay: delay + index * 0.03,
+            ease: [0.25, 0.46, 0.45, 0.94]
+          }}
+          className="inline-block"
+          style={{ 
+            textShadow: '0 0 40px rgba(59, 130, 246, 0.5), 0 0 80px rgba(139, 92, 246, 0.3)'
+          }}
+        >
+          {char === ' ' ? '\u00A0' : char}
+        </motion.span>
+      ))}
+    </motion.span>
+  );
+}
+
+// Glowing text effect
+function GlowingText({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span 
+      className={`relative ${className}`}
+      style={{
+        textShadow: '0 0 30px rgba(59, 130, 246, 0.6), 0 0 60px rgba(139, 92, 246, 0.4), 0 0 90px rgba(59, 130, 246, 0.2)'
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
 export default function Home() {
-  // The userAuth hooks provides authentication state
-  // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
-  let { user, loading, error, isAuthenticated, logout } = useAuth();
+  const { t } = useLanguage();
+  const [isLoaded, setIsLoaded] = useState(false);
 
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  useEffect(() => {
+    setIsLoaded(true);
+  }, []);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
+    <div className="min-h-screen bg-[#050510] text-white overflow-x-hidden">
+      <Navbar />
+      
+      {/* Hero Section */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* Particle Background */}
+        <ParticleBackground className="z-0" />
+        
+        {/* Gradient Overlays for smooth blending */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#050510] z-10 pointer-events-none" />
+        <div className="absolute inset-0 bg-radial-gradient z-10 pointer-events-none" 
+          style={{
+            background: 'radial-gradient(ellipse at center, transparent 0%, transparent 40%, rgba(5, 5, 16, 0.3) 70%, rgba(5, 5, 16, 0.8) 100%)'
+          }}
+        />
+        
+        {/* Hero Content */}
+        <div className="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-20">
+          {/* Logo */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, delay: 0.2 }}
+            className="mb-8"
+          >
+            <img 
+              src="/logo.png" 
+              alt="IAAI Logo" 
+              className="h-24 md:h-32 w-auto mx-auto object-contain drop-shadow-2xl"
+              style={{
+                filter: 'drop-shadow(0 0 30px rgba(59, 130, 246, 0.4))'
+              }}
+            />
+          </motion.div>
+
+          {/* Main Title */}
+          <motion.h1 
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-4 leading-tight"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+          >
+            <GlowingText className="block">
+              <AnimatedTitle text="IAAI" delay={0.5} />
+              <AnimatedTitle text={t.hero.title.replace('IAAI', '')} delay={0.7} />
+            </GlowingText>
+          </motion.h1>
+
+          {/* Subtitle */}
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.2 }}
+            className="text-xl sm:text-2xl md:text-3xl text-blue-400/90 font-medium mb-6"
+            style={{
+              textShadow: '0 0 20px rgba(59, 130, 246, 0.5)'
+            }}
+          >
+            {t.hero.subtitle}
+          </motion.h2>
+
+          {/* Description */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.5 }}
+            className="text-lg md:text-xl text-white/60 max-w-3xl mx-auto mb-12 leading-relaxed"
+          >
+            {t.hero.description}
+          </motion.p>
+
+          {/* CTA Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 1.8 }}
+            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
+          >
+            <Link href="/client">
+              <Button
+                size="lg"
+                className="group relative overflow-hidden bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white px-8 py-6 rounded-xl text-lg font-medium shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 transition-all duration-300 min-w-[200px]"
+              >
+                <span className="relative z-10 flex items-center gap-2">
+                  <Briefcase className="w-5 h-5" />
+                  {t.hero.clientBtn}
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </span>
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-blue-300 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              </Button>
+            </Link>
+            
+            <Link href="/join">
+              <Button
+                size="lg"
+                variant="outline"
+                className="group relative overflow-hidden border-2 border-purple-500/50 hover:border-purple-400 bg-purple-500/10 hover:bg-purple-500/20 text-white px-8 py-6 rounded-xl text-lg font-medium shadow-lg shadow-purple-500/20 hover:shadow-purple-500/40 transition-all duration-300 min-w-[200px]"
+              >
+                <span className="relative z-10 flex items-center gap-2">
+                  <Users className="w-5 h-5" />
+                  {t.hero.creatorBtn}
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </span>
+              </Button>
+            </Link>
+          </motion.div>
+
+          {/* Scroll Indicator */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1, delay: 2.5 }}
+            className="absolute bottom-10 left-1/2 -translate-x-1/2"
+          >
+            <motion.div
+              animate={{ y: [0, 10, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center pt-2"
+            >
+              <motion.div
+                animate={{ opacity: [1, 0.3, 1], y: [0, 8, 0] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                className="w-1.5 h-3 bg-white/50 rounded-full"
+              />
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Featured Works Section */}
+      <FeaturedWorks />
+
+      {/* Builders Timeline Section */}
+      <BuildersTimeline />
+
+      {/* About Preview Section */}
+      <section className="py-20 relative">
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-900/5 to-transparent" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="text-center"
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+              {t.about.title}
+            </h2>
+            <p className="text-white/60 text-lg max-w-3xl mx-auto mb-8 leading-relaxed">
+              {t.about.missionText}
+            </p>
+            <Link href="/about">
+              <Button
+                variant="outline"
+                size="lg"
+                className="border-white/20 hover:border-white/40 bg-white/5 hover:bg-white/10 text-white"
+              >
+                {t.featuredWorks.viewMore}
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }
